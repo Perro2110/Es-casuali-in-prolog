@@ -83,3 +83,43 @@ cube_odd_square_even([H|T], [C|R]) :- C is H^3, square_even(T, R).
 
 square_even([], []).
 square_even([H|T], [S|R]) :- S is H^2, cube_odd_square_even(T, R).
+
+% ---------------------------------------------------------------
+% Variants — same job, different style
+% ---------------------------------------------------------------
+
+%! list_max_rec(+List, -Max) is semidet.
+%  No accumulator: find the max of the tail first, then compare.
+list_max_rec([X], X) :- !.
+list_max_rec([H|T], M) :- list_max_rec(T, MT), ( H >= MT -> M = H ; M = MT ).
+
+%! list_min_rec(+List, -Min) is semidet.
+list_min_rec([X], X) :- !.
+list_min_rec([H|T], M) :- list_min_rec(T, MT), ( H =< MT -> M = H ; M = MT ).
+
+%! pairwise_max_cut(+L1, +L2, -L3) is semidet.
+%  Compare by hand instead of using max/2; the cut is green
+%  because the second clause keeps its own guard.
+pairwise_max_cut([], [], []).
+pairwise_max_cut([A|As], [B|Bs], [A|Cs]) :- A >= B, !, pairwise_max_cut(As, Bs, Cs).
+pairwise_max_cut([A|As], [B|Bs], [B|Cs]) :- B > A, pairwise_max_cut(As, Bs, Cs).
+
+%! sum_first_n_strict(+List, +N, -Sum) is semidet.
+%  Like sum_first_n/3, but with an explicit failure clause for a list that
+%  runs out too early (not needed, but it documents the intent).
+sum_first_n_strict([], N, _) :- N > 0, !, fail.
+sum_first_n_strict(_, 0, 0) :- !.
+sum_first_n_strict([H|T], N, S) :-
+    N > 0, N1 is N - 1,
+    sum_first_n_strict(T, N1, S1),
+    S is S1 + H.
+
+%! cube_odd_square_even_counter(+List, -Result) is det.
+%  Variant with a position counter and mod instead of mutual recursion.
+cube_odd_square_even_counter(L, R) :- cube_odd_square_even_counter(L, 1, R).
+
+cube_odd_square_even_counter([], _, []).
+cube_odd_square_even_counter([H|T], I, [Y|R]) :-
+    ( I mod 2 =:= 1 -> Y is H^3 ; Y is H^2 ),
+    I1 is I + 1,
+    cube_odd_square_even_counter(T, I1, R).

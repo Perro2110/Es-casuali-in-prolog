@@ -111,3 +111,69 @@ merge_sorted([], L, L).
 merge_sorted([H|T], [], [H|T]).
 merge_sorted([A|As], [B|Bs], [A|R]) :- A =< B, merge_sorted(As, [B|Bs], R).
 merge_sorted([A|As], [B|Bs], [B|R]) :- A > B,  merge_sorted([A|As], Bs, R).
+
+% ---------------------------------------------------------------
+% Variants — same job, different style
+% ---------------------------------------------------------------
+
+%! take_count_up(?N, +List, -Prefix) is nondet.
+%  Counts UP instead of down: N is computed after the recursive call
+%  (N is N1 + 1). Works with N bound, and with N unbound it enumerates
+%  every prefix: ?- take_count_up(N, [a,b], P).
+take_count_up(0, _, []).
+take_count_up(N, [H|T], [H|R]) :- take_count_up(N1, T, R), N is N1 + 1.
+
+%! take_upto(+N, +List, -Prefix) is det.
+%  Lenient take: if the list is shorter than N, return the whole list
+%  instead of failing.
+take_upto(0, _, []) :- !.
+take_upto(_, [], []) :- !.
+take_upto(N, [H|T], [H|R]) :- N1 is N - 1, take_upto(N1, T, R).
+
+%! delete_all_cut(+X, +List, -Rest) is det.
+%  Cut version of delete_all/3.
+delete_all_cut(_, [], []) :- !.
+delete_all_cut(X, [X|T], R) :- !, delete_all_cut(X, T, R).
+delete_all_cut(X, [Y|T], [Y|R]) :- delete_all_cut(X, T, R).
+
+%! delete_last(+X, +List, -Rest) is semidet.
+%  Remove the LAST occurrence: drop X only where it no longer appears later.
+%    ?- delete_last(2, [1,2,3,2], L).   L = [1,2,3].
+delete_last(X, [X|T], T) :- \+ memberchk(X, T), !.
+delete_last(X, [Y|T], [Y|R]) :- delete_last(X, T, R).
+
+%! subtract_all_cut(+ToRemove, +List, -Rest) is det.
+%  Cut version of subtract_all/3, with an early exit on an empty list.
+subtract_all_cut(_, [], []) :- !.
+subtract_all_cut([], L, L) :- !.
+subtract_all_cut([X|Xs], L, R) :- delete_all_cut(X, L, L1), subtract_all_cut(Xs, L1, R).
+
+%! remove_duplicates_keep_last(+List, -Set) is det.
+%  Keep an element only if it does NOT appear again later,
+%  so the LAST occurrence survives.
+%    ?- remove_duplicates_keep_last([1,2,2,3,1,4], S).   S = [2,3,1,4].
+remove_duplicates_keep_last([], []).
+remove_duplicates_keep_last([H|T], R) :-
+    (   memberchk(H, T)
+    ->  R = R1
+    ;   R = [H|R1]
+    ),
+    remove_duplicates_keep_last(T, R1).
+
+%! insert_sorted_cut(+X, +Sorted, -Result) is det.
+%  Green cut: stop as soon as X has found its place.
+insert_sorted_cut(X, [], [X]).
+insert_sorted_cut(X, [H|T], [X,H|T]) :- X =< H, !.
+insert_sorted_cut(X, [H|T], [H|R]) :- insert_sorted_cut(X, T, R).
+
+%! insert_sorted_skip(+X, +Sorted, -Result) is det.
+%  Flipped logic: skip elements while X is bigger, otherwise put X in front.
+%  The second clause catches both "end of list" and "found the place".
+insert_sorted_skip(X, [H|T], [H|R]) :- X > H, !, insert_sorted_skip(X, T, R).
+insert_sorted_skip(X, L, [X|L]).
+
+%! merge_sorted_cut(+A, +B, -Merged) is det.
+merge_sorted_cut([], L, L) :- !.
+merge_sorted_cut(L, [], L) :- !.
+merge_sorted_cut([A|As], [B|Bs], [A|R]) :- A =< B, !, merge_sorted_cut(As, [B|Bs], R).
+merge_sorted_cut(As, [B|Bs], [B|R]) :- merge_sorted_cut(As, Bs, R).

@@ -32,6 +32,23 @@ and `halt.` to quit.
 | 5 | [Cut and negation](chapters/05_cut_and_negation.pl) | `!`, green and red cuts, `\+`, if-then-else |
 | 6 | [Higher-order](chapters/06_higher_order.pl) | `maplist`, `include`, `foldl`, lambdas, `findall`/`bagof`/`setof` |
 
+Chapters 2–4 end with a **Variants** section. It holds alternative solutions to the same
+exercises (with cuts, with counters, counting up instead of down, ...), so you can compare styles.
+
+### Reading the predicate headers
+
+Each predicate is documented in [PlDoc](https://www.swi-prolog.org/pldoc/package/pldoc.html)
+style, SWI-Prolog's documentation format:
+
+```prolog
+%! take(+N, +List, -Prefix) is semidet.
+```
+
+- `+` is an input (must be bound), `-` is an output, and `?` can be either.
+- `det` succeeds exactly once.
+- `semidet` succeeds at most once (it may fail).
+- `nondet` can give several answers on backtracking.
+
 ## Cheat sheet
 
 ```prolog

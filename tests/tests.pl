@@ -88,3 +88,28 @@ test(sum_fold, S == 10) :- sum_fold([1,2,3,4], S).
 test(children_of, Cs == [giovanna, luigi]) :- children_of(mario, Cs).
 test(ancestors, As == [ugo, anna, iolo]) :- all_ancestors(luisa, As).
 :- end_tests(higher_order).
+
+:- begin_tests(variants).
+test(last_cut, X == 4) :- my_last_cut([1,2,3,4], X).
+test(count_cut, N == 3) :- count_cut(3, [1,3,2,3,3], N).
+test(odd_counter, L == [a,c,e]) :- odd_positions_counter([a,b,c,d,e], L).
+test(max_rec, M == 9) :- list_max_rec([3,9,2], M).
+test(min_rec, M == 2) :- list_min_rec([3,9,2], M).
+test(pmax_cut, L == [4,12,9]) :- pairwise_max_cut([4,7,9], [2,12,6], L).
+test(pmax_cut_equal, L == [5]) :- pairwise_max_cut([5], [5], L).
+test(sum_strict, S == 6) :- sum_first_n_strict([1,2,3,4], 3, S).
+test(sum_strict_short, fail) :- sum_first_n_strict([1], 3, _).
+test(cube_counter, L == [1,4,27,16]) :- cube_odd_square_even_counter([1,2,3,4], L).
+test(take_up, L == [a,b,c]) :- take_count_up(3, [a,b,c,d,e], L).
+test(take_up_short, fail) :- take_count_up(3, [i,k], _).
+test(take_up_enum, all(N-P == [0-[], 1-[a], 2-[a,b]])) :- take_count_up(N, [a,b], P).
+test(take_upto, L == [i,k]) :- take_upto(3, [i,k], L).
+test(delete_all_cut, L == [1,3]) :- delete_all_cut(2, [2,1,2,3], L).
+test(delete_last, L == [1,2,3]) :- delete_last(2, [1,2,3,2], L).
+test(subtract_cut, L == [4,5]) :- subtract_all_cut([1,2,3], [1,2,3,4,2,1,5], L).
+test(dedup_last, S == [2,3,1,4]) :- remove_duplicates_keep_last([1,2,2,3,1,4], S).
+test(insert_cut, L == [1,3,4,7]) :- insert_sorted_cut(4, [1,3,7], L).
+test(insert_skip, L == [1,3,4,7]) :- insert_sorted_skip(4, [1,3,7], L).
+test(insert_skip_end, L == [1,3,9]) :- insert_sorted_skip(9, [1,3], L).
+test(merge_cut, L == [1,2,3,4,7,9]) :- merge_sorted_cut([1,4,7], [2,3,9], L).
+:- end_tests(variants).

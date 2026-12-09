@@ -71,3 +71,30 @@ count_occurrences(X, [Y|T], N) :-
 odd_positions([], []).
 odd_positions([X], [X]).
 odd_positions([X,_|T], [X|R]) :- odd_positions(T, R).
+
+% ---------------------------------------------------------------
+% Variants — same job, different style
+% ---------------------------------------------------------------
+
+%! my_last_cut(?List, ?X) is semidet.
+%  Cut instead of the T = [_|_] guard: once [X] matches, stop.
+my_last_cut([X], X) :- !.
+my_last_cut([_|T], X) :- my_last_cut(T, X).
+
+%! count_cut(+X, +List, -N) is det.
+%  Cut version of count_occurrences/3: the third clause has no guard,
+%  so the cut in the second clause is RED (needed for correctness).
+count_cut(_, [], 0).
+count_cut(X, [X|T], N) :- !, count_cut(X, T, N1), N is N1 + 1.
+count_cut(X, [_|T], N) :- count_cut(X, T, N).
+
+%! odd_positions_counter(+List, -Odds) is det.
+%  Variant of odd_positions/2 that carries a position counter and uses mod.
+odd_positions_counter(L, R) :- odd_positions_counter(L, 1, R).
+
+odd_positions_counter([], _, []).
+odd_positions_counter([H|T], I, [H|R]) :-
+    I mod 2 =:= 1, !,
+    I1 is I + 1, odd_positions_counter(T, I1, R).
+odd_positions_counter([_|T], I, R) :-
+    I1 is I + 1, odd_positions_counter(T, I1, R).
